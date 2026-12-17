@@ -1,12 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace AnseremEmailFilter.Core.Models
+﻿namespace AnseremEmailFilter.Core.Models
 {
-    internal class Email
+    public class Email
     {
+        public string From { get; set; }
+        public string To { get; set; }
+        public string Copy { get; set; }
+        public string BlindCopy { get; set; }
+        public string Title { get; set; }
+        public string Body { get; set; }       
     }
 }
