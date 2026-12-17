@@ -2,11 +2,11 @@
 {
     public class Email
     {
-        public string From { get; set; }
-        public string To { get; set; }
-        public string Copy { get; set; }
-        public string BlindCopy { get; set; }
-        public string Title { get; set; }
-        public string Body { get; set; }       
+        public string From { get; set; } = string.Empty;
+        public string To { get; set; } = string.Empty;
+        public string Copy { get; set; } = string.Empty;
+        public string BlindCopy { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty; 
+        public string Body { get; set; } = string.Empty;
     }
 }
