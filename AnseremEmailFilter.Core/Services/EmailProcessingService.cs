@@ -31,6 +31,33 @@ namespace AnseremEmailFilter.Core.Services
             {
                 email.Copy += "v.vladislavovich@alfa.com;";
             }
+
+
+            bool hasTbankException =
+                email.To.Contains("i.ivanov@tbank.ru") ||
+                email.Copy.Contains("i.ivanov@tbank.ru");
+
+            if (hasTbankException)
+            {
+                email.Copy = email.Copy.Replace("t.tbankovich@tbank.ru;", "");
+                email.Copy = email.Copy.Replace("v.veronickovna@tbank.ru;", "");
+            }
+
+            if ((email.To.Contains("@tbank.ru") || email.Copy.Contains("@tbank.ru"))
+                && !hasTbankException)
+            {
+                if (!email.To.Contains("t.tbankovich@tbank.ru")
+                    && !email.Copy.Contains("t.tbankovich@tbank.ru"))
+                {
+                    email.Copy += "t.tbankovich@tbank.ru;";
+                }
+
+                if (!email.To.Contains("v.veronickovna@tbank.ru")
+                    && !email.Copy.Contains("v.veronickovna@tbank.ru"))
+                {
+                    email.Copy += "v.veronickovna@tbank.ru;";
+                }
+            }
         }
 
     }

@@ -73,7 +73,38 @@ public class EmailProcessingServiceTests
         var service = new EmailProcessingService();
         service.Process(email);
 
-        Assert.Equal("f.patit@business.com;", email.Copy);
-
+        Assert.Equal("f.patit@business.com;", email.Copy); 
     }
+     
+
+    [Fact]
+    public void Process_TbankExceptionExists_DoesNotAddReplacementAddress()
+    {
+        var email = new Email
+        {
+            To = "i.ivanov@tbank.ru",
+            Copy = "other@example.com;"
+        };
+
+        var service = new EmailProcessingService();
+        service.Process(email);
+
+        Assert.Equal("other@example.com;", email.Copy);
+    }
+
+    [Fact]
+    public void Process_TbankExceptionExists_RemovesReplacementAddress()
+    {
+        var email = new Email
+        {
+            To = "i.ivanov@tbank.ru",
+            Copy = "other@example.com;t.tbankovich@tbank.ru;v.veronickovna@tbank.ru;"
+        };
+
+        var service = new EmailProcessingService();
+        service.Process(email);
+
+        Assert.Equal("other@example.com;", email.Copy);
+    }
+
 }
