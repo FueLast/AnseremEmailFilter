@@ -1,71 +1,119 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using AnseremEmailFilter.Core.Models;
+﻿using AnseremEmailFilter.Core.Models;
 
-namespace AnseremEmailFilter.Core.Services
+namespace AnseremEmailFilter.Core.Services;
+
+public class EmailProcessingService
 {
-    public class EmailProcessingService
+    // хранит правила обработки для каждого домена
+    private class DomainRule
     {
+        public string Domain { get; set; }
+        public string[] Exceptions { get; set; }
+        public string[] Replacements { get; set; }
 
-        public void Process(Email email)
+        // создает правило с доменом, исключениями и адресами для подстановки
+        public DomainRule(string domain, string[] exceptions, string[] replacements)
         {
+            Domain = domain;
+            Exceptions = exceptions;
+            Replacements = replacements;
+        }
+    }
 
-            bool hasAlfaException =
-                email.To.Contains("s.sergeev@alfa.com") ||
-                email.To.Contains("a.andreev@alfa.com") ||
-                email.Copy.Contains("s.sergeev@alfa.com") ||
-                email.Copy.Contains("a.andreev@alfa.com");
+    // содержит все правила обработки почтовых доменов
+    private static readonly DomainRule[] Rules =
+    [
+        new DomainRule(
+            "alfa.com",
+            ["s.sergeev@alfa.com", "a.andreev@alfa.com"],
+            ["v.vladislavovich@alfa.com"]
+        ),
+        new DomainRule(
+            "tbank.ru",
+            ["i.ivanov@tbank.ru"],
+            ["t.tbankovich@tbank.ru", "v.veronickovna@tbank.ru"]
+        ),
+        new DomainRule(
+            "vtb.ru",
+            [],
+            ["a.aleksandrov@vtb.ru"]
+        )
+    ];
 
-            if (hasAlfaException)
+    public void Process(Email email)
+    {
+        // разделяет адреса из полей To и Copy на отдельные элементы
+        var toAddresses = ParseAddresses(email.To);
+        var copyAddresses = ParseAddresses(email.Copy);
+
+        // последовательно проверяет правила для каждого домена
+        foreach (var rule in Rules)
+        {
+            // проверяет наличие адреса-исключения в полях To или Copy
+            bool hasException = rule.Exceptions.Any(exception =>
+                toAddresses.Contains(exception, StringComparer.OrdinalIgnoreCase) ||
+                copyAddresses.Contains(exception, StringComparer.OrdinalIgnoreCase)
+            );
+
+            if (hasException)
             {
-                email.Copy = email.Copy.Replace("v.vladislavovich@alfa.com;", "");
+                // удаляет из Copy адреса подстановки, если найдено исключение
+                copyAddresses.RemoveAll(address =>
+                    rule.Replacements.Contains(address, StringComparer.OrdinalIgnoreCase)
+                );
+
+                continue;
             }
 
-            if ((email.To.Contains("@alfa.com") || email.Copy.Contains("@alfa.com"))
-                && !email.To.Contains("v.vladislavovich@alfa.com")
-                && !email.Copy.Contains("v.vladislavovich@alfa.com")
-                && !hasAlfaException)
+            // проверяет наличие адреса с нужным доменом в To или Copy
+            bool hasDomainAddress = toAddresses
+                .Concat(copyAddresses)
+                .Any(address => address.EndsWith(
+                    "@" + rule.Domain,
+                    StringComparison.OrdinalIgnoreCase
+                ));
+
+            if (!hasDomainAddress)
+                continue;
+
+            // перебирает адреса, которые нужно добавить в Copy
+            foreach (var replacement in rule.Replacements)
             {
-                email.Copy += "v.vladislavovich@alfa.com;";
-            }
+                // проверяет, существует ли адрес подстановки в To или Copy
+                bool alreadyExists =
+                    toAddresses.Contains(replacement, StringComparer.OrdinalIgnoreCase) ||
+                    copyAddresses.Contains(replacement, StringComparer.OrdinalIgnoreCase);
 
-
-            bool hasTbankException =
-                email.To.Contains("i.ivanov@tbank.ru") ||
-                email.Copy.Contains("i.ivanov@tbank.ru");
-
-            if (hasTbankException)
-            {
-                email.Copy = email.Copy.Replace("t.tbankovich@tbank.ru;", "");
-                email.Copy = email.Copy.Replace("v.veronickovna@tbank.ru;", "");
-            }
-
-            if ((email.To.Contains("@tbank.ru") || email.Copy.Contains("@tbank.ru"))
-                && !hasTbankException)
-            {
-                if (!email.To.Contains("t.tbankovich@tbank.ru")
-                    && !email.Copy.Contains("t.tbankovich@tbank.ru"))
-                {
-                    email.Copy += "t.tbankovich@tbank.ru;";
-                }
-
-                if (!email.To.Contains("v.veronickovna@tbank.ru")
-                    && !email.Copy.Contains("v.veronickovna@tbank.ru"))
-                {
-                    email.Copy += "v.veronickovna@tbank.ru;";
-                }
-            }
-
-            if ((email.To.Contains("@vtb.ru") || email.Copy.Contains("@vtb.ru"))
-                && !email.To.Contains("a.aleksandrov@vtb.ru")
-                && !email.Copy.Contains("a.aleksandrov@vtb.ru"))
-            {
-                email.Copy += "a.aleksandrov@vtb.ru;";
+                // добавляет адрес, только если его еще нет
+                if (!alreadyExists)
+                    copyAddresses.Add(replacement);
             }
         }
 
+        // записывает обработанный список адресов обратно в Copy
+        email.Copy = FormatAddresses(copyAddresses);
+    }
+
+    // разделяет строку с адресами по точке с запятой и удаляет лишние пробелы
+    private static List<string> ParseAddresses(string addresses)
+    {
+        return addresses
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToList();
+    }
+
+    // собирает список адресов обратно в строку
+    private static string FormatAddresses(List<string> addresses)
+    {
+        // возвращает пустую строку, если адресов нет
+        if (addresses.Count == 0)
+            return string.Empty;
+
+        // возвращает один адрес без завершающей точки с запятой
+        if (addresses.Count == 1)
+            return addresses[0];
+
+        // объединяет несколько адресов через точку с запятой
+        return string.Join("; ", addresses) + ";";
     }
 }

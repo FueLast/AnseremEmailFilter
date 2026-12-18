@@ -13,7 +13,7 @@ public class EmailProcessingServiceTests
         var email = new Email
         {
             To = "w.petrov@alfa.com",
-            Copy = "f.patit@business.com;"
+            Copy = "f.patit@business.com"
         };
 
         //Act выполнение действия
@@ -22,7 +22,7 @@ public class EmailProcessingServiceTests
 
         //Assert проверка
         Assert.Equal(
-            "f.patit@business.com;v.vladislavovich@alfa.com;",
+            "f.patit@business.com; v.vladislavovich@alfa.com;",
             email.Copy
         );
     }
@@ -34,7 +34,7 @@ public class EmailProcessingServiceTests
         var email = new Email
         {
             To = "w.petrov@alfa.com",
-            Copy = "v.vladislavovich@alfa.com;"
+            Copy = "v.vladislavovich@alfa.com"
         };
 
         var service = new EmailProcessingService();
@@ -43,7 +43,7 @@ public class EmailProcessingServiceTests
         service.Process(email);
 
         // Assert
-        Assert.Equal("v.vladislavovich@alfa.com;", email.Copy);
+        Assert.Equal("v.vladislavovich@alfa.com", email.Copy);
     }
 
     [Fact]
@@ -52,13 +52,13 @@ public class EmailProcessingServiceTests
         var email = new Email
         {
             To = "s.sergeev@alfa.com",
-            Copy = "f.patit@business.com;"
+            Copy = "f.patit@business.com"
         };
 
         var service = new EmailProcessingService();
         service.Process(email);
 
-        Assert.Equal("f.patit@business.com;", email.Copy);
+        Assert.Equal("f.patit@business.com", email.Copy);
     }
 
     [Fact]
@@ -67,13 +67,13 @@ public class EmailProcessingServiceTests
         var email = new Email
         {
             To = "s.sergeev@alfa.com",
-            Copy = "f.patit@business.com;v.vladislavovich@alfa.com;"
+            Copy = "f.patit@business.com;v.vladislavovich@alfa.com"
         };
 
         var service = new EmailProcessingService();
         service.Process(email);
 
-        Assert.Equal("f.patit@business.com;", email.Copy); 
+        Assert.Equal("f.patit@business.com", email.Copy); 
     }
      
 
@@ -83,13 +83,13 @@ public class EmailProcessingServiceTests
         var email = new Email
         {
             To = "i.ivanov@tbank.ru",
-            Copy = "other@example.com;"
+            Copy = "other@example.com"
         };
 
         var service = new EmailProcessingService();
         service.Process(email);
 
-        Assert.Equal("other@example.com;", email.Copy);
+        Assert.Equal("other@example.com", email.Copy);
     }
 
     [Fact]
@@ -98,13 +98,13 @@ public class EmailProcessingServiceTests
         var email = new Email
         {
             To = "i.ivanov@tbank.ru",
-            Copy = "other@example.com;t.tbankovich@tbank.ru;v.veronickovna@tbank.ru;"
+            Copy = "other@example.com;t.tbankovich@tbank.ru;v.veronickovna@tbank.ru"
         };
 
         var service = new EmailProcessingService();
         service.Process(email);
 
-        Assert.Equal("other@example.com;", email.Copy);
+        Assert.Equal("other@example.com", email.Copy);
     }
 
 
@@ -114,14 +114,14 @@ public class EmailProcessingServiceTests
         var email = new Email
         {
             To = "user@vtb.ru",
-            Copy = "other@example.com;"
+            Copy = "other@example.com"
         };
 
         var service = new EmailProcessingService();
         service.Process(email);
 
         Assert.Equal(
-            "other@example.com;a.aleksandrov@vtb.ru;",
+            "other@example.com; a.aleksandrov@vtb.ru;",
             email.Copy
         );
     }
@@ -132,13 +132,13 @@ public class EmailProcessingServiceTests
         var email = new Email
         {
             To = "user@vtb.ru",
-            Copy = "a.aleksandrov@vtb.ru;"
+            Copy = "a.aleksandrov@vtb.ru"
         };
 
         var service = new EmailProcessingService();
         service.Process(email);
 
-        Assert.Equal("a.aleksandrov@vtb.ru;", email.Copy);
+        Assert.Equal("a.aleksandrov@vtb.ru", email.Copy);
     }
 
 }
