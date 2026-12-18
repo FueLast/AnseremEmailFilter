@@ -46,19 +46,34 @@ public class EmailProcessingServiceTests
         Assert.Equal("v.vladislavovich@alfa.com;", email.Copy);
     }
 
-[Fact]
-public void Process_AlfaExceptionExists_DoesNotAddReplacementAddress()
-{
-    var email = new Email
+    [Fact]
+    public void Process_AlfaExceptionExists_DoesNotAddReplacementAddress()
     {
-        To = "s.sergeev@alfa.com",
-        Copy = "f.patit@business.com;"
-    };
+        var email = new Email
+        {
+            To = "s.sergeev@alfa.com",
+            Copy = "f.patit@business.com;"
+        };
 
-    var service = new EmailProcessingService();
-    service.Process(email);
+        var service = new EmailProcessingService();
+        service.Process(email);
 
-    Assert.Equal("f.patit@business.com;", email.Copy);
-}
-    
+        Assert.Equal("f.patit@business.com;", email.Copy);
+    }
+
+    [Fact]
+    public void Process_AlfaExceptionExists_RemovesReplacementAddress()
+    {
+        var email = new Email
+        {
+            To = "s.sergeev@alfa.com",
+            Copy = "f.patit@business.com;v.vladislavovich@alfa.com;"
+        };
+
+        var service = new EmailProcessingService();
+        service.Process(email);
+
+        Assert.Equal("f.patit@business.com;", email.Copy);
+
+    }
 }
