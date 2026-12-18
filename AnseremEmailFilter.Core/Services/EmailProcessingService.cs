@@ -17,7 +17,7 @@ namespace AnseremEmailFilter.Core.Services
                 email.To.Contains("s.sergeev@alfa.com") ||
                 email.To.Contains("a.andreev@alfa.com") ||
                 email.Copy.Contains("s.sergeev@alfa.com") ||
-                email.Copy.Contains("a.andreev@alfa.com"); 
+                email.Copy.Contains("a.andreev@alfa.com");
 
             if (hasAlfaException)
             {
@@ -57,6 +57,13 @@ namespace AnseremEmailFilter.Core.Services
                 {
                     email.Copy += "v.veronickovna@tbank.ru;";
                 }
+            }
+
+            if ((email.To.Contains("@vtb.ru") || email.Copy.Contains("@vtb.ru"))
+                && !email.To.Contains("a.aleksandrov@vtb.ru")
+                && !email.Copy.Contains("a.aleksandrov@vtb.ru"))
+            {
+                email.Copy += "a.aleksandrov@vtb.ru;";
             }
         }
 

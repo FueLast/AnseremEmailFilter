@@ -107,4 +107,38 @@ public class EmailProcessingServiceTests
         Assert.Equal("other@example.com;", email.Copy);
     }
 
+
+    [Fact]
+    public void Process_VtbDomainExists_AddsReplacementAddress()
+    {
+        var email = new Email
+        {
+            To = "user@vtb.ru",
+            Copy = "other@example.com;"
+        };
+
+        var service = new EmailProcessingService();
+        service.Process(email);
+
+        Assert.Equal(
+            "other@example.com;a.aleksandrov@vtb.ru;",
+            email.Copy
+        );
+    }
+
+    [Fact]
+    public void Process_VtbReplacementAlreadyExists_DoesNotAddDuplicate()
+    {
+        var email = new Email
+        {
+            To = "user@vtb.ru",
+            Copy = "a.aleksandrov@vtb.ru;"
+        };
+
+        var service = new EmailProcessingService();
+        service.Process(email);
+
+        Assert.Equal("a.aleksandrov@vtb.ru;", email.Copy);
+    }
+
 }
