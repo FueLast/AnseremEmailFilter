@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="AnseremEmailFilter.Api/AnseremEmailFilter.Api.csproj" />
   <Project Path="AnseremEmailFilter.Core/AnseremEmailFilter.Core.csproj" />
   <Project Path="AnseremEmailFilter.Tests/AnseremEmailFilter.Tests.csproj" />
 </Solution>
