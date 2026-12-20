@@ -17,3 +17,5 @@ app.MapPost("/api/emails/process", (Email email, EmailProcessingService service)
 });
 
 app.Run();
+
+public partial class Program { }

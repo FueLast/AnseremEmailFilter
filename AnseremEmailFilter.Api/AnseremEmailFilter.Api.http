@@ -1,6 +1,14 @@
 @AnseremEmailFilter.Api_HostAddress = http://localhost:5054
 
-GET {{AnseremEmailFilter.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{AnseremEmailFilter.Api_HostAddress}}/api/emails/process
+Content-Type: application/json
 
+{
+  "from": "sender@example.com",
+  "to": "user@alfa.com",
+  "copy": "other@example.com",
+  "blindCopy": "",
+  "title": "Test email",
+  "body": "Testing email processing"
+}
 ###
