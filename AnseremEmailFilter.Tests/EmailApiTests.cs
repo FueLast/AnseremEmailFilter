@@ -47,4 +47,76 @@ public class EmailApiTests : IClassFixture<WebApplicationFactory<Program>>
             result.Copy
         );
     }
+
+    [Fact]
+    public async Task ProcessEmail_TbankExceptionExists_DoesNotAddReplacementAddresses()
+    {
+        // Arrange
+        var email = new Email
+        {
+            To = "t.kogni@acl.com",
+            Copy = "i.ivanov@tbank.ru"
+        };
+
+        // Act
+        var response = await _client.PostAsJsonAsync(
+            "/api/emails/process",
+            email
+        );
+
+        var result = await response.Content.ReadFromJsonAsync<Email>();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(result);
+        Assert.Equal("i.ivanov@tbank.ru", result.Copy);
+    }
+
+    [Fact]
+    public async Task ProcessEmail_TbankExceptionExists_RemovesReplacementAddresses()
+    {
+        // Arrange
+        var email = new Email
+        {
+            To = "t.kogni@acl.com; i.ivanov@tbank.ru;",
+            Copy = "e.gras@tbank.ru; t.tbankovich@tbank.ru; v.veronickovna@tbank.ru;"
+        };
+
+        // Act
+        var response = await _client.PostAsJsonAsync(
+            "/api/emails/process",
+            email
+        );
+
+        var result = await response.Content.ReadFromJsonAsync<Email>();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(result);
+        Assert.Equal("e.gras@tbank.ru", result.Copy);
+    }
+
+    [Fact]
+    public async Task ProcessEmail_NoTargetDomains_ReturnsOriginalCopy()
+    {
+        // Arrange
+        var email = new Email
+        {
+            To = "z.xcy@email.com",
+            Copy = "p.rivet@email.com"
+        };
+
+        // Act
+        var response = await _client.PostAsJsonAsync(
+            "/api/emails/process",
+            email
+        );
+
+        var result = await response.Content.ReadFromJsonAsync<Email>();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(result);
+        Assert.Equal("p.rivet@email.com", result.Copy);
+    }
 }

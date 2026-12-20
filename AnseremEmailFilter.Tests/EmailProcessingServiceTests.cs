@@ -141,4 +141,45 @@ public class EmailProcessingServiceTests
         Assert.Equal("a.aleksandrov@vtb.ru", email.Copy);
     }
 
+    [Fact]
+    public void Process_TbankDomainExistsInCopy_AddsReplacementAddresses()
+    {
+        // Arrange
+        var email = new Email
+        {
+            To = "user@example.com",
+            Copy = "employee@tbank.ru"
+        };
+
+        var service = new EmailProcessingService();
+
+        // Act
+        service.Process(email);
+
+        // Assert
+        Assert.Equal(
+            "employee@tbank.ru; t.tbankovich@tbank.ru; v.veronickovna@tbank.ru;",
+            email.Copy
+        );
+    }
+
+    [Fact]
+    public void Process_ReplacementAddressExistsInTo_DoesNotAddDuplicate()
+    {
+        // Arrange
+        var email = new Email
+        {
+            To = "v.vladislavovich@alfa.com",
+            Copy = "other@example.com"
+        };
+
+        var service = new EmailProcessingService();
+
+        // Act
+        service.Process(email);
+
+        // Assert
+        Assert.Equal("other@example.com", email.Copy);
+    }
+
 }
